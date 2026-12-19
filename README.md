@@ -4,11 +4,21 @@
 
 Observe file, network, and process capabilities used while installing or requiring Ruby gems.
 
-[![Gem Version](https://img.shields.io/gem/v/bonebed.svg?colorB=319e8c)](https://rubygems.org/gems/bonebed)
-[![Downloads](https://img.shields.io/gem/dt/bonebed.svg)](https://rubygems.org/gems/bonebed)
-![Ruby 3.2+](https://img.shields.io/badge/Ruby-3.2%2B-CC342D?logo=ruby&logoColor=white)
-![Linux](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.txt)
+<p align="center">
+  <a href="https://rubygems.org/gems/bonebed"><img src="https://img.shields.io/gem/v/bonebed?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
+  <a href="https://rubygems.org/gems/bonebed"><img src="https://img.shields.io/gem/dt/bonebed?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
+  <a href="bonebed.gemspec"><img src="https://img.shields.io/badge/Ruby-3.2%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.2.0"></a>
+  <a href="https://github.com/ydah/bonebed/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/bonebed/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ydah/bonebed/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/bonebed/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
+  <a href="https://github.com/ydah/bonebed/actions/workflows/zizmor.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/bonebed/zizmor.yml?style=flat-square&amp;branch=main&amp;label=zizmor" alt="zizmor status"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-history-626b80?style=flat-square" alt="Changelog"></a>
+  <a href="https://github.com/ydah/bonebed/issues"><img src="https://img.shields.io/github/issues/ydah/bonebed?style=flat-square&amp;label=issues" alt="Open issues"></a>
+  <img src="https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&amp;logoColor=black" alt="Linux">
+</p>
 
 [Features](#features) · [Installation](#installation) · [Quick Start](#quick-start) · [Commands](#commands) · [How It Works](#how-it-works)
 
