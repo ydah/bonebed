@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>See what a gem does at install time | bonebed</title>
+  <meta name="description" content="Observe file, network and process activity in a disposable environment. Read the threat model before running unfamiliar gems.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">bonebed</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/bonebed">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>See what a gem does at install time</h1>
+    <p>Observe file, network and process activity in a disposable environment. Read the threat model before running unfamiliar gems.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.2.0.</p>
+      <pre><code>gem install bonebed</code></pre>
+      <a href="https://github.com/ydah/bonebed/blob/main/docs/threat-model.md">Threat model on GitHub</a>
+      <a href="https://rubygems.org/gems/bonebed">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Shell</small></h2>
+      <pre tabindex="0"><code>docker build -t bonebed:local .
+BONEBED_IMAGE=bonebed:local bundle exec exe/bonebed --docker dig rainbow --phase all --offline</code></pre>
+      <a href="https://github.com/ydah/bonebed#quick-start">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/bonebed">RubyGems</a>
+  <a href="https://github.com/ydah/bonebed#readme">README</a>
+  <a href="https://github.com/ydah/bonebed/issues">Issues</a>
+</footer>
+</body>
+</html>

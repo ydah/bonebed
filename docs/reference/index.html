@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | bonebed</title>
+  <meta name="description" content="Observe file, network and process activity in a disposable environment. Read the threat model before running unfamiliar gems.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">bonebed</a>
+    <a href="https://github.com/ydah/bonebed">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#quick-start">Quick Start</a>
+<a href="#commands">Commands</a>
+<a href="#how-it-works">How It Works</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/bonebed#readme">bonebed README on main</a>. Check the <a href="https://rubygems.org/gems/bonebed">published version</a> for release availability.</p>
+<h2 id="quick-start">Quick Start</h2>
+<p>Run Bonebed in its Linux development container so the gem under observation is not executed directly on the host:</p>
+<pre><code class="language-bash">docker build -f Dockerfile.dev -t bonebed-dev .
+bin/dev bundle install
+bin/dev bundle exec exe/bonebed doctor
+bin/dev bundle exec exe/bonebed dig json
+</code></pre>
+<p>The schema v2 manifest is written under <code>results/PHASE/GEM/</code>. The first observation also caches a matching phase-specific startup baseline in <code>.bonebed/baselines/</code>.</p>
+<p>For the production container path, build the current checkout locally; a release image has not been published yet:</p>
+<pre><code class="language-sh">docker build -t bonebed:local .
+BONEBED_IMAGE=bonebed:local bundle exec exe/bonebed --docker dig rainbow --phase all --offline
+</code></pre>
+<p>Use <code>--docker ... --ruby 3.3,3.4,4.0</code> to compare observations across container runtimes; see
+<a href="https://github.com/ydah/bonebed/blob/main/docs/ruby-matrix.md">Ruby matrix observations</a> for image preparation and comparison limits.</p>
+<p><code>--docker</code> mounts the current directory read-only and the results directory read-write. It uses a
+read-only image, drops capabilities, and sets container process, memory, and CPU limits. Override
+<code>BONEBED_IMAGE</code> with a reviewed image digest in automation.</p>
+<h2 id="commands">Commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bonebed --version</code></td>
+<td>Print the Bonebed version</td>
+</tr>
+<tr>
+<td><code>bonebed doctor</code></td>
+<td>Check kernel, architecture, seccomp, and container support</td>
+</tr>
+<tr>
+<td><code>bonebed baseline [--refresh]</code></td>
+<td>Create or refresh the startup baseline</td>
+</tr>
+<tr>
+<td><code>bonebed dig GEM</code></td>
+<td>Observe a gem while it is required with only its runtime dependency closure visible; common load paths are inferred, or use <code>--require PATH</code></td>
+</tr>
+<tr>
+<td><code>bonebed dig GEM --phase install</code></td>
+<td>Prefetch packages, then observe local installation in disposable directories</td>
+</tr>
+<tr>
+<td><code>bonebed dig GEM --phase all</code></td>
+<td>Observe linked install/require phases and detected RubyGems/Bundler plugins in one environment</td>
+</tr>
+<tr>
+<td><code>bonebed dig GEM --phase plugin</code></td>
+<td>Install a gem and observe RubyGems plugin loading</td>
+</tr>
+<tr>
+<td><code>bonebed dig GEM --phase bundler_plugin</code></td>
+<td>Install a gem and observe registration through Bundler's plugin API</td>
+</tr>
+<tr>
+<td><code>bonebed dig GEM --phase exec --executable NAME -- ARGS...</code></td>
+<td>Observe a declared gem executable with literal arguments</td>
+</tr>
+<tr>
+<td><code>bonebed survey --top N</code></td>
+<td>Observe gems from RubyGems.org's paginated all-time ranking</td>
+</tr>
+<tr>
+<td><code>bonebed survey --file FILE</code></td>
+<td>Observe gems listed as `NAME [VERSION</td>
+</tr>
+<tr>
+<td><code>bonebed survey --gemfile Gemfile.lock</code></td>
+<td>Observe gems from a Bundler lockfile</td>
+</tr>
+<tr>
+<td><code>bonebed run -- COMMAND ARGS...</code></td>
+<td>Observe an explicit command without an implicit shell</td>
+</tr>
+<tr>
+<td><code>bonebed report results --format md</code></td>
+<td>Summarize manifests; also accepts JSON, HTML, CSV, or SARIF</td>
+</tr>
+<tr>
+<td><code>bonebed report results --summary</code></td>
+<td>Stream aggregate counts as JSON without retaining manifest bodies</td>
+</tr>
+<tr>
+<td><code>bonebed diff BEFORE.json AFTER.json</code></td>
+<td>Compare normalized observed capability keys</td>
+</tr>
+<tr>
+<td><code>bonebed compare GEM VERSION_A VERSION_B</code></td>
+<td>Observe and compare two gem versions</td>
+</tr>
+<tr>
+<td><code>bonebed diff-lock BASE.lock HEAD.lock</code></td>
+<td>Observe dependencies whose versions changed in a lockfile</td>
+</tr>
+<tr>
+<td><code>bonebed history GEM --last 5</code></td>
+<td>Observe and compare recent available versions</td>
+</tr>
+<tr>
+<td><code>bonebed check results --fail-on high</code></td>
+<td>Evaluate observations against a capability policy</td>
+</tr>
+<tr>
+<td><code>bonebed lock --gemfile Gemfile.lock</code></td>
+<td>Record approved observed capabilities in a separate lockfile</td>
+</tr>
+<tr>
+<td><code>bonebed policy generate results</code></td>
+<td>Draft a Landlock enforcement configuration for review</td>
+</tr>
+<tr>
+<td><code>bonebed migrate results</code></td>
+<td>Convert v1 results to the v2 layout while retaining originals</td>
+</tr>
+<tr>
+<td><code>bonebed dataset results --output site</code></td>
+<td>Export local gem pages, change feeds, and factual badges</td>
+</tr>
+<tr>
+<td><code>bonebed monitor --file watchlist.txt</code></td>
+<td>Observe new stable releases and refresh a local dataset</td>
+</tr>
+<tr>
+<td><code>bonebed static PATH --manifest FILE</code></td>
+<td>Scan Ruby source with optional Prism and relate hints to recorded capabilities</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>bonebed help</code> for the command list and <code>bonebed dig --help</code> for observation options. <code>dig --version VERSION</code> selects the gem version. The <code>all</code> phase also observes declared RubyGems and Bundler plugins, so it can produce four linked manifests. <a href="https://github.com/ydah/bonebed/blob/main/docs/bundler-plugin-observation.md">Bundler plugin observations</a> include registration and any dependency installation or code loading performed by Bundler.</p>
+<p>Optional <a href="https://github.com/ydah/bonebed/blob/main/docs/completions.md">Bash, Zsh, and Fish completion files</a> are included under <code>contrib/</code>.</p>
+<p><code>--offline</code> attempts a new user/network namespace through util-linux <code>unshare</code>. On success the target has no external interfaces and loopback stays down. If the kernel or container denies namespace creation, Bonebed records an observer error and falls back to rejecting observed connection and datagram calls; use <code>--strict</code> to make that fallback fail automation. The manifest's <code>run.mode.isolation</code> records the selected mode. Package prefetching still uses the network outside observation, before local installation.</p>
+<p>Successful survey results are matched by manifest identity and execution settings; failed or incomplete results are retried. <code>--jobs N</code> runs isolated workers in parallel. Killed workers are recorded and the survey continues. Process cleanup tracks descendants and can recover detached children, but an entirely unobserved fork/reparent race remains possible without a delegated cgroup.</p>
+<p><code>survey --top N</code> pages through RubyGems download statistics. To continue during a registry outage or
+page-format change, explicitly provide <code>--top-fallback reviewed-ranking.txt</code> (or set
+<code>defaults.top_fallback</code> in <code>.bonebed.yml</code>). The file is used only when the live source fails or runs out
+of names. Bonebed warns on stderr, replaces the entire requested list with its first N entries, and
+does not mix partial live results with the snapshot or claim it is the current ranking.</p>
+<p>Keep one gem name per line in ranking order, with optional <code>#</code> comments. Record the source URL,
+ranking basis, collection date, and reviewer in comments; refresh from the same RubyGems statistics
+pages, review changes, and commit the snapshot alongside your survey configuration. Names, duplicates,
+and the full file are checked before use; insufficient names or version/require columns are rejected.
+The snapshot is operator-reviewed input, not a bundled or automatically verified popularity list.
+Configured fallback files are ignored for <code>--file</code> and <code>--gemfile</code> surveys.</p>
+<p>Use <code>sinatra - sinatra/base</code> in a survey file to set a require path without pinning a version. Require paths are ignored during install surveys. Lockfile surveys support RubyGems sources; git and path sources are rejected with their gem names instead of substituting registry packages. Standalone require observations need the selected gem and its runtime dependencies installed already; use <code>--phase all</code> to observe a gem that is not installed. <code>dig --platform PLATFORM</code> selects the package platform.</p>
+<p>Both phases use disposable home, project, temporary, and gem directories. Inherited environment variables are cleared for target execution, with a small runtime environment supplied explicitly. Decoy credential files and environment tokens contain fake values; their appearance in captured output or arguments is recorded as a canary hit. Use <code>--real-home</code> or <code>--cwd DIR</code> only when deliberately testing access to your own files. These options expose the selected real directories to target code.</p>
+<p><code>--sinkhole</code> requests local responses for observing network intent. It cannot be combined with <code>--offline</code> or <code>--trace</code>; failure to establish its network isolation prevents target execution. The option is available for <code>dig</code>, <code>survey</code>, <code>run</code>, <code>bundle</code>, <code>compare</code>, and <code>diff-lock</code>. Sinkhole observations and baselines use separate cache identities.</p>
+<p>Use <code>--env-profile ci</code> or <code>prod</code> to exercise environment-dependent behavior. <code>--writes-only</code> omits ordinary read observations; it cannot establish the absence of credential reads. <code>--trace PREFIX</code> writes decoded JSONL timelines with process identity and normalized arguments. Trace files can contain target-controlled sensitive data.</p>
+<p>Use <code>--repeat N</code> on gem observations or surveys to collect 1 to 100 samples in fresh environments.
+The first sample resolves the package version and platform for the group. Manifests retain every
+sample and summarize capability keys present in all samples (<code>stable</code>) or only some (<code>flaky</code>). A
+failed or incomplete group cannot satisfy survey resume. Repetition samples nondeterministic behavior;
+it cannot prove that unobserved behavior is absent.</p>
+<p>The gem <code>exec</code> phase runs a declared RubyGems executable wrapper after disposable installation.
+<code>--executable</code> is optional when the package declares exactly one executable. Use <code>--</code> before its
+arguments; arbitrary files inside a package are not selected as declared executables.</p>
+<p><code>run</code> uses a disposable working directory by default. For project-relative commands, select an explicit directory, for example <code>bonebed run --cwd /path/to/project -- ruby script.rb</code>. It records an <code>exec</code> phase under the synthetic <code>command</code> identity. Arguments are passed directly; invoke a shell explicitly only when that is the command you intend to observe.</p>
+<p>Install observations have a 600-second timeout; require observations have a 60-second timeout. Override either with <code>--timeout SECONDS</code>. Stdout and stderr are captured up to 1 MiB each; <code>--output-limit BYTES</code> changes the limit and <code>--quiet-target</code> disables live forwarding while retaining captured output. <code>--argv-limit COUNT</code> changes the default limit of 64 command arguments. Manifests mark truncated output and argument lists explicitly.</p>
+<p>Targets also receive hard resource limits: 4 GiB address space, CPU time of timeout plus one second,
+1024 file descriptors, and 256 MiB per regular output file. These are distinct from captured-output
+limits. The Ruby Session API accepts <code>resource_limits:</code> overrides; there are no corresponding CLI flags.</p>
+<p><code>dig</code> prints a compact summary and manifest path. Target failures still produce a manifest. Observer
+errors are recorded separately. Fatal setup failures return exit 2; <code>--strict</code> also reports nonfatal
+observer errors when the target otherwise succeeds.</p>
+<p>The summary includes counts by default-rule severity. Color is used only on terminal stderr and is
+disabled by <code>NO_COLOR</code>. <code>--verbose</code> adds observer runtime, capture mode, syscall-count, and target-status
+diagnostics to stderr; stdout remains suitable for manifest paths or structured reports.
+Use <code>--require-container</code> to reject host target execution with exit 2. <code>--allow-host</code> explicitly overrides
+that requirement while retaining the host warning. These controls also accept boolean defaults named
+<code>verbose</code>, <code>require_container</code>, and <code>allow_host</code> in <code>.bonebed.yml</code>. Container detection is a preflight
+guard, not a security boundary; use a disposable environment with the documented isolation settings.</p>
+<table>
+<thead>
+<tr>
+<th>Exit status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Successful command; nonfatal observer errors are tolerated unless strict mode is enabled</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Target command failed or timed out, or command setup/environment checks failed</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Fatal observation failure, or observer errors with <code>--strict</code> and an otherwise successful target</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Policy violations at or above the selected threshold</td>
+</tr>
+<tr>
+<td><code>64</code></td>
+<td>Invalid arguments or command usage</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-works">How It Works</h2>
+<ol>
+<li>A seccomp filter sends the selected filesystem, network, execution, process, and sensitive syscall notifications to Bonebed.</li>
+<li>Bonebed decodes and records each call before continuation. Offline mode rejects observed network attempts; <code>io_uring_setup</code> is recorded and rejected with <code>ENOSYS</code>. Optional Landlock rules can independently deny supported filesystem or TCP operations.</li>
+<li>A matching phase-specific baseline is subtracted as startup noise: local installation of an empty gem for install, and empty require startup for require. Read probes for nonexistent paths are discarded except for sensitive paths such as credential files; write and network attempts are retained because a notification arrives before the kernel result is known.</li>
+<li>Target stdout and stderr are streamed while the remaining file paths, network endpoints, commands, thread creation calls, installed gems, counts, timing, errors, and bounded output are written as JSON. Relative paths are resolved from the target process and project paths are normalized to <code>$PWD</code>; routine RubyGems cache writes stay in the file list but are excluded from <code>notable</code>. Numeric procfs process and thread identifiers and paths in command arguments are normalized for comparison.</li>
+</ol>
+<p>Captured output is stored as UTF-8; invalid byte sequences are replaced so binary output cannot prevent manifest creation. <code>target</code> records <code>exit_status</code>, <code>signal</code>, and <code>timed_out</code>; <code>errors</code> describes target failures and <code>observer_errors</code> describes observation failures. Reports show these separately along with network attempts and output emitted by successful require targets. Failure reports keep compact output previews in the table and captured output in a folded section.</p>
+<p>Schema v2 groups reads into the gem's own files, resolver configuration, and other paths. Markdown reports include a contents list, findings ordered by default-policy severity, folded target details, and a capability matrix. Capabilities without a matching rule have no assigned severity. Reports support both v1 and v2 results. See <a href="https://github.com/ydah/bonebed/blob/main/docs/manifest.md">the manifest reference</a> for fields, migration, and compatibility.</p>
+<p>Observation policies in <code>.bonebed.yml</code> classify findings after execution; they do not prevent target actions. <code>--enforce FILE</code> loads a separate Landlock configuration before execution and can be combined with <code>--offline</code>. See <a href="https://github.com/ydah/bonebed/blob/main/docs/policies.md">policies and enforcement</a> for both formats and their limits, <a href="https://github.com/ydah/bonebed/blob/main/docs/ci.md">CI integration</a> for the composite Action, and <a href="https://github.com/ydah/bonebed/blob/main/docs/dataset.md">datasets</a> for local export and monitoring.</p>
+<p>An optional <a href="https://github.com/ydah/bonebed/blob/main/docs/bundler-plugin.md">Bundler plugin</a> checks existing observations and approvals before
+a frozen <code>bundle install</code>, rejecting missing observations and unapproved changes. Install it explicitly
+in a trusted project. Bundler evaluates the Gemfile before the hook; the plugin does not sandbox it.</p>
+<p><code>static PATH</code> parses Ruby source without executing it. It reports selected command, network, and
+<code>eval</code> call sites; <code>--manifest FILE</code> adds approximate links to observed capabilities. This requires
+Prism, bundled with Ruby 3.3+ or installed separately. The scan has no dataflow or dynamic-dispatch
+analysis and cannot prove a source line executed. See <a href="https://github.com/ydah/bonebed/blob/main/docs/static-analysis.md">static analysis</a>.</p>
+<p>In a development-container observation of <code>rainbow</code> 3.1.1, the install manifest contained zero network events and one file read: the input <code>.gem</code> package. This is a measured example of baseline noise reduction; gems that execute build scripts can produce additional activity.</p>
+<p>Implementation notes and measured notification overhead are recorded in <a href="https://github.com/ydah/bonebed/blob/main/NOTES.md">NOTES.md</a>. The <a href="https://github.com/ydah/bonebed/blob/main/docs/threat-model.md">threat model</a> explains observation gaps and environment limits.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/bonebed">RubyGems</a>
+  <a href="https://github.com/ydah/bonebed#readme">README</a>
+  <a href="https://github.com/ydah/bonebed/issues">Issues</a>
+</footer>
+</body>
+</html>
